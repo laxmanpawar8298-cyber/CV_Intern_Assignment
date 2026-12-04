@@ -1,130 +1,268 @@
+# Vehicle Detection and Real-Time Analytics System
 
-# CV Intern Assignment
-## NVIDIA DeepStream Video Analytics
+**Elansol Technologies – Computer Vision Internship Assignment**
 
-### 1. Project Overview
+## 1. Project Overview
 
-This project is developed as part of the
-Elansol Technologies CV Intern Assignment.
+This project focuses on developing a computer vision-based vehicle detection, classification, tracking, and analytics system using video input.
 
-The objective is to understand and develop
-a video analytics application using NVIDIA
-DeepStream SDK.
+The system is designed to identify different vehicle types, track detected vehicles across video frames, calculate vehicle statistics, and display analytics through a dashboard.
 
-### 2. Project Objectives
+The project includes a Python-based computer vision pipeline and an NVIDIA DeepStream integration designed for compatible NVIDIA GPU environments.
 
-- Understand video analytics pipelines.
-- Learn NVIDIA DeepStream SDK.
-- Process video streams.
-- Understand AI-based video inference.
-- Configure and execute a video pipeline.
+## 2. Project Objectives
 
-### 3. Technologies
+- Detect vehicles from video input.
+- Classify vehicles into different categories.
+- Track vehicles across consecutive frames.
+- Calculate unique vehicle counts.
+- Generate vehicle analytics in JSON format.
+- Display statistics using a Streamlit dashboard.
+- Provide an NVIDIA DeepStream pipeline configuration.
 
-- Python 3.11
-- NVIDIA DeepStream SDK
-- GStreamer
-- OpenCV
-- Git and GitHub
+## 3. Technologies Used
 
-### 4. Project Structure
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| OpenCV | Video processing |
+| YOLO / Ultralytics | Vehicle detection |
+| NumPy | Numerical operations |
+| Streamlit | Analytics dashboard |
+| NVIDIA DeepStream | GPU-based video analytics integration |
+| GStreamer | Multimedia pipeline |
+| GitHub | Version control and project hosting |
+
+## 4. System Architecture
+
+```text
+          Video Input
+               |
+               v
+       Video Processing
+               |
+               v
+       Vehicle Detection
+               |
+               v
+     Vehicle Classification
+               |
+               v
+        Vehicle Tracking
+               |
+               v
+       Analytics Processing
+               |
+               v
+        JSON Statistics
+               |
+               v
+       Streamlit Dashboard
+```
+
+### NVIDIA DeepStream Architecture
+
+```text
+Video Source
+     |
+     v
+   GStreamer
+     |
+     v
+  nvstreammux
+     |
+     v
+   nvinfer
+     |
+     v
+   nvtracker
+     |
+     v
+ nvvideoconvert
+     |
+     v
+   nvdsosd
+     |
+     v
+ Video Output
+```
+
+## 5. Vehicle Categories
+
+The system is designed to detect and classify:
+
+- Car
+- Bus
+- Truck
+- Motorcycle
+
+The Python detector uses COCO class IDs from a compatible YOLO model.
+
+## 6. Project Structure
 
 ```text
 CV_Intern_Assignment/
-├── config/
-├── data/
-├── models/
-├── src/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── main.py
-│   ├── pipeline.py
-│   └── utils.py
-├── tests/
-├── notebooks/
-├── requirements.txt
-├── .gitignore
-└── README.md
+|
+|-- config/
+|   |-- deepstream_config.txt
+|   |-- config_infer_primary.txt
+|   |-- tracker_config.yml
+|
+|-- src/
+|   |-- __init__.py
+|   |-- main.py
+|   |-- config.py
+|   |-- pipeline.py
+|   |-- video_processor.py
+|   |-- vehicle_detection.py
+|   |-- tracker.py
+|   |-- analytics.py
+|   |-- dashboard.py
+|   |-- deepstream_pipeline.py
+|   |-- run_deepstream.py
+|   |-- utils.py
+|
+|-- models/
+|-- data/
+|-- tests/
+|-- notebooks/
+|-- requirements.txt
+|-- .gitignore
+|-- README.md
 ```
 
-### 5. Installation
+## 7. Installation
 
-Clone the repository:
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-Move into the project directory:
+### Step 1: Clone Repository
 
 ```bash
+git clone https://github.com/laxmanpawar8298-cyber/CV_Intern_Assignment.git
 cd CV_Intern_Assignment
 ```
 
-Create virtual environment:
+### Step 2: Create Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate on Windows:
+### Step 3: Activate Environment on Windows
 
-```powershell
+```bash
 .venv\Scripts\activate
 ```
 
-### 6. Dependencies
-
-Install Python dependencies:
+### Step 4: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-NVIDIA DeepStream SDK, GStreamer and
-compatible NVIDIA drivers must be configured
-separately.
+## 8. Model Setup
 
-### 7. Execution
+The Python detection module expects a compatible YOLO model at:
 
-Run the application:
+```text
+models/yolov8n.pt
+```
+
+Place the model file in the `models` directory before running the Python detection pipeline.
+
+For NVIDIA DeepStream, the inference configuration also requires compatible ONNX and TensorRT model files, labels, and an appropriate YOLO parser.
+
+These model assets and parser must be prepared for the target DeepStream version.
+
+## 9. Running the Application
+
+### Python Vehicle Analytics Pipeline
 
 ```bash
 python -m src.main
 ```
 
-### 8. Pipeline Configuration
+### Streamlit Dashboard
 
-Configuration file:
+Open another terminal in the project directory and run:
 
-```text
-config/deepstream_config.txt
+```bash
+streamlit run src/dashboard.py
 ```
 
-Pipeline settings will include:
+The dashboard reads vehicle statistics from the generated JSON analytics file.
 
-- Video source
-- Stream multiplexer
-- Primary inference engine
-- Video processing
-- Output configuration
+### NVIDIA DeepStream Application
 
-### 9. Testing
+On a compatible NVIDIA DeepStream environment:
 
-Unit tests and pipeline validation
-will be added during implementation.
+```bash
+python -m src.run_deepstream
+```
 
-### 10. Development Status
+DeepStream requires compatible NVIDIA hardware, drivers, SDK, GStreamer plugins, and model configuration.
 
-- Project structure: Created
-- Python environment: Configured
-- DeepStream integration: Pending
-- Video analytics pipeline: Pending
-- Live demonstration: Pending
+## 10. Analytics Output
 
-### 11. Author
+The system is designed to generate vehicle statistics in JSON format.
 
-Laxman Pawar
+Example:
 
-B.Tech in Artificial Intelligence
-and Data Science
+```json
+{
+    "total_vehicles": 25,
+    "vehicle_counts": {
+        "Car": 15,
+        "Bus": 3,
+        "Truck": 4,
+        "Motorcycle": 3
+    }
+}
+```
+
+The values above are illustrative examples, not measured results.
+
+## 11. Hardware Compatibility
+
+The development environment used for this project includes Windows 11 and AMD Radeon integrated graphics.
+
+The NVIDIA DeepStream implementation is provided as a target-environment integration. Actual DeepStream execution requires a compatible NVIDIA GPU environment.
+
+DeepStream execution has not been verified on the AMD Radeon development laptop.
+
+## 12. Development and Testing Status
+
+| Component | Status |
+|---|---|
+| Project structure | Created |
+| Python modules | Implemented |
+| Vehicle detection module | Implemented; model setup pending |
+| Vehicle tracking | Basic IoU tracker implemented |
+| Analytics module | Implemented |
+| Streamlit dashboard | Implemented; runtime validation pending |
+| DeepStream pipeline | Initial implementation |
+| DeepStream model integration | Pending compatible model/parser setup |
+| End-to-end testing | Pending |
+| Video demonstration | Pending |
+
+**Note:** Components are documented according to their current implementation status. Successful end-to-end execution and performance results will only be reported after testing.
+
+## 13. Future Enhancements
+
+- Real-time camera stream support.
+- Improved multi-object tracking.
+- Vehicle counting by region and direction.
+- Advanced traffic analytics.
+- Optimized GPU inference.
+- Dashboard charts and historical reports.
+- Performance evaluation using FPS and detection accuracy.
+
+## 14. Author
+
+**Laxman Pawar**
+
+B.Tech – Artificial Intelligence and Data Science
+
+**Project:** Vehicle Detection and Real-Time Analytics System
+
+**Organization:** Elansol Technologies
+
+**Purpose:** Computer Vision Internship Assignment
