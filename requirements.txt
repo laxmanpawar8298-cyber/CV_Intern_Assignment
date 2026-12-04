@@ -1,4 +1,6 @@
-
-# Python dependencies for CV Intern Assignment
-# NVIDIA DeepStream SDK must be installed separately.
-# Additional dependencies will be added after implementation.
+opencv-python
+ultralytics
+streamlit>=1.37
+numpy
+pandas
+Pillow
