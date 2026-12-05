@@ -1,0 +1,48 @@
+
+%YAML:1.0
+
+BaseConfig:
+  minDetectorConfidence: 0.5
+  checkClassMatch: 1
+  useBatchNumForFrameId: 0
+
+TargetManagement:
+  enableBboxUnClipping: 0
+  maxTargetsPerStream: 150
+  minIouDiff4NewTarget: 0.3
+  minTrackerConfidence: 0.2
+  probationAge: 3
+  maxShadowTrackingAge: 30
+  earlyTerminationAge: 1
+
+TrajectoryManagement:
+  useUniqueID: 0
+  enableReAssoc: 0
+
+DataAssociator:
+  dataAssociatorType: 0
+  associationMatcherType: 1
+  minMatchingScore4Overall: 0.0
+  minMatchingScore4SizeSimilarity: 0.5
+  minMatchingScore4Iou: 0.2
+  matchingScoreWeight4SizeSimilarity: 0.5
+  matchingScoreWeight4Iou: 0.5
+  tentativeDetectorConfidence: 0.5
+  minMatchingScore4TentativeIou: 0.3
+  usePrediction4Assoc: 1
+
+StateEstimator:
+  stateEstimatorType: 1
+  processNoiseVar4Loc: 4.0
+  processNoiseVar4Size: 4.0
+  processNoiseVar4Vel: 0.1
+  measurementNoiseVar4Detector: 4.0
+  measurementNoiseVar4Tracker: 16.0
+
+VisualTracker:
+  visualTrackerType: 1
+  useColorNames: 1
+  useHog: 1
+  featureImgSizeLevel: 4
+  filterLr: 0.075
+  gaussianSigma: 0.75

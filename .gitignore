@@ -1,0 +1,34 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# PyCharm settings
+.idea/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Temporary files
+*.log
+*.tmp
+
+# Dataset files
+data/input/*
+data/output/*
+
+# Model files
+models/*
+
+# Keep empty folders
+!data/input/.gitkeep
+!data/output/.gitkeep
+!models/.gitkeep
+# Model weights
+*.pt
+*.onnx
+*.engine

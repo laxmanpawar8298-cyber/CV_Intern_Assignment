@@ -1,0 +1,19 @@
+
+# DeepStream Pipeline Configuration
+# Initial project configuration template
+
+[application]
+name=CV_Intern_Assignment
+pipeline_type=video_analytics
+
+[source]
+type=video
+uri=
+
+[streammux]
+batch_size=1
+width=1280
+height=720
+
+[primary-gie]
+enable=0
