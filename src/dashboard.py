@@ -1,6 +1,6 @@
 """
 Vehicle Analytics Dashboard.
-Displays vehicle statistics from the pipeline JSON file.
+Displays live vehicle statistics from the pipeline JSON file.
 """
 
 import json
@@ -39,28 +39,14 @@ def load_analytics():
         }
 
 
-def run_dashboard():
-    """Launch the vehicle analytics dashboard."""
-
-    st.set_page_config(
-        page_title=DASHBOARD_TITLE,
-        page_icon="🚗",
-        layout="wide"
-    )
-
-    st.title("Vehicle Detection & Analytics")
-    st.caption("Elansol Technologies | Vision Engineering")
-
-    # Refresh dashboard automatically
-    st.markdown(
-        '<meta http-equiv="refresh" content="2">',
-        unsafe_allow_html=True
-    )
-
-    st.subheader("Live Vehicle Statistics")
+@st.fragment(run_every="2s")
+def display_live_statistics():
+    """Refresh only the live statistics section every two seconds."""
 
     statistics = load_analytics()
     counts = statistics["vehicle_counts"]
+
+    st.subheader("Live Vehicle Statistics")
 
     st.metric(
         "Total Vehicles Detected",
@@ -78,7 +64,23 @@ def run_dashboard():
     st.subheader("Vehicle Count Analytics")
     st.bar_chart(counts)
 
-    st.caption("Dashboard refresh interval: 2 seconds")
+    st.caption("Dashboard data updates every 2 seconds")
+
+
+def run_dashboard():
+    """Launch the vehicle analytics dashboard."""
+
+    st.set_page_config(
+        page_title=DASHBOARD_TITLE,
+        page_icon="🚗",
+        layout="wide"
+    )
+
+    st.title("Vehicle Detection & Analytics")
+    st.caption("Elansol Technologies | Vision Engineering")
+
+    # Update only the dashboard metrics and chart, not the full page.
+    display_live_statistics()
 
 
 if __name__ == "__main__":
