@@ -28,3 +28,8 @@ models/*
 !data/input/.gitkeep
 !data/output/.gitkeep
 !models/.gitkeep
+
+# Model weights and generated engines
+*.pt
+*.onnx
+*.engine
