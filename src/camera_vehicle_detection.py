@@ -69,6 +69,8 @@ def main():
 
             tracks = tracker.update_tracks(detections)
             analytics.update_counts(tracks)
+            # Keep the dashboard JSON updated while the camera is running.
+            analytics.save_statistics()
 
             for track in tracks:
                 x1, y1, x2, y2 = map(int, track["bbox"])
