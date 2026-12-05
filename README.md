@@ -147,8 +147,9 @@ The application displays vehicle labels, bounding boxes, tracking IDs, and count
 
 Open a second terminal in the same project folder, activate the same virtual environment, and run:
 
-```bash
-streamlit run src/dashboard.py
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
+python -m streamlit run src/dashboard.py
 ```
 
 The dashboard reads `data/output/vehicle_analytics.json` and refreshes periodically. Run the camera script and dashboard together to view live count updates.
