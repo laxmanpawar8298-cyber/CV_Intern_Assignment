@@ -1,312 +1,257 @@
 # Vehicle Detection and Real-Time Analytics System
 
-**Elansol Technologies – Computer Vision Internship Assignment**
+**Elansol Technologies – Vision Engineering Internship Assignment**
 
 ## 1. Project Overview
 
-This project implements a computer vision-based Vehicle Detection, Classification, Tracking, and Analytics System using Python, OpenCV, and YOLOv8.
+This project demonstrates a computer-vision workflow to detect, classify, track, and count vehicles from a live camera feed or a video file. It uses Python, OpenCV, YOLOv8, a basic IoU tracker, JSON analytics, and a Streamlit dashboard.
 
-The system detects vehicles through a live camera feed, assigns tracking IDs, maintains vehicle statistics, generates JSON analytics, and displays the results through a Streamlit dashboard.
+An initial NVIDIA DeepStream/GStreamer pipeline and configuration templates are also included for future validation on a compatible NVIDIA system.
 
-The project also includes an initial NVIDIA DeepStream integration for compatible NVIDIA GPU environments.
+## 2. Vehicle Categories
 
-## 2. Project Objectives
-
-- Detect vehicles from a live camera feed or video input.
-- Classify vehicles into different categories.
-- Track detected vehicles across consecutive frames.
-- Maintain vehicle counts using tracking IDs.
-- Generate analytics in JSON format.
-- Display vehicle statistics through a Streamlit dashboard.
-- Provide an initial NVIDIA DeepStream integration.
-
-## 3. Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Application development |
-| OpenCV | Camera access and image processing |
-| YOLOv8 / Ultralytics | Vehicle detection |
-| NumPy | Numerical operations |
-| Pandas | Analytics data handling |
-| Streamlit | Interactive analytics dashboard |
-| NVIDIA DeepStream | GPU-based video analytics integration |
-| GStreamer | Multimedia pipeline |
-| Git and GitHub | Version control and project hosting |
-
-## 4. System Architecture
-
-### Python Vehicle Analytics Pipeline
-
-```text
-       Live Camera / Video
-               |
-               v
-        Frame Processing
-               |
-               v
-        YOLOv8 Detection
-               |
-               v
-      Vehicle Classification
-               |
-               v
-        Vehicle Tracking
-               |
-               v
-       Analytics Processing
-               |
-               v
-        JSON Statistics
-               |
-               v
-       Streamlit Dashboard
-```
-
-### NVIDIA DeepStream Architecture
-
-```text
-Video Source
-     |
-     v
-  GStreamer
-     |
-     v
-  nvstreammux
-     |
-     v
-   nvinfer
-     |
-     v
-   nvtracker
-     |
-     v
- nvvideoconvert
-     |
-     v
-   nvdsosd
-     |
-     v
- Video Output
-```
-
-## 5. Vehicle Categories
-
-The YOLO-based detection system is configured for the following COCO vehicle classes:
-
+The YOLOv8 COCO model is used to detect:
 - Car
 - Motorcycle
 - Bus
 - Truck
 
-## 6. Project Structure
+## 3. System Architecture
+
+### Python camera/video workflow
+
+```text
+Live Camera / Video File
+        |
+        v
+ OpenCV Frame Capture
+        |
+        v
+ YOLOv8 Detection
+        |
+        v
+ Vehicle Classification
+        |
+        v
+ Basic IoU Tracking
+        |
+        v
+ Vehicle Analytics
+        |
+        v
+ JSON Statistics <----> Streamlit Dashboard
+```
+
+### Initial DeepStream design
+
+```text
+Video Source -> uridecodebin -> nvstreammux -> nvinfer
+             -> nvtracker -> nvvideoconvert -> nvdsosd
+             -> Video Sink
+```
+
+## 4. Technologies
+
+| Technology | Purpose |
+|---|---|
+| Python | Application logic |
+| OpenCV | Camera and video processing |
+| YOLOv8 / Ultralytics | Vehicle detection |
+| NumPy and Pandas | Data handling |
+| Streamlit | Analytics dashboard |
+| JSON | Analytics storage |
+| GStreamer / NVIDIA DeepStream | Planned NVIDIA video pipeline |
+| Git and GitHub | Version control |
+
+## 5. Project Structure
 
 ```text
 CV_Intern_Assignment/
-|
-|-- config/
-|   |-- config_infer_primary.txt
-|   |-- tracker_config.yml
-|
-|-- src/
-|   |-- __init__.py
-|   |-- main.py
-|   |-- config.py
-|   |-- pipeline.py
-|   |-- video_processor.py
-|   |-- vehicle_detection.py
-|   |-- camera_vehicle_detection.py
-|   |-- camera_test.py
-|   |-- yolo_test.py
-|   |-- tracker.py
-|   |-- analytics.py
-|   |-- dashboard.py
-|   |-- deepstream_pipeline.py
-|   |-- run_deepstream.py
-|   |-- utils.py
-|
-|-- requirements.txt
-|-- sample.ipynb
-|-- .gitignore
-|-- README.md
+├── config/
+│   ├── config_infer_primary.txt
+│   ├── deepstream_config.txt
+│   └── tracker_config.yml
+├── data/
+│   ├── input/
+│   └── output/
+├── models/
+├── src/
+│   ├── __init__.py
+│   ├── analytics.py
+│   ├── camera_test.py
+│   ├── camera_vehicle_detection.py
+│   ├── config.py
+│   ├── dashboard.py
+│   ├── deepstream_pipeline.py
+│   ├── main.py
+│   ├── pipeline.py
+│   ├── run_deepstream.py
+│   ├── tracker.py
+│   ├── utils.py
+│   ├── vehicle_detection.py
+│   ├── video_processor.py
+│   └── yolo_test.py
+├── sample.ipynb
+├── requirements.txt
+└── README.md
 ```
 
-## 7. Installation
+## 6. Setup
 
-### Step 1: Clone Repository
+### Requirements
+
+- Python 3.10 or later
+- pip
+- Webcam for live camera mode
+- Internet connection on first YOLOv8n model download (if the model file is not already present)
+
+Clone the repository and open its root folder:
 
 ```bash
 git clone https://github.com/laxmanpawar8298-cyber/CV_Intern_Assignment.git
 cd CV_Intern_Assignment
 ```
 
-### Step 2: Create Virtual Environment
+Create and activate a virtual environment on Windows:
 
 ```bash
 python -m venv .venv
-```
-
-### Step 3: Activate Environment on Windows
-
-```bash
 .venv\Scripts\activate
 ```
 
-### Step 4: Install Dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 8. YOLO Model Setup
+## 7. YOLO Model
 
-The live camera detection script uses the YOLOv8n model:
+The live camera script loads `yolov8n.pt` from the project root. The video detection module uses the model path configured in `src/config.py`, which is also set to the project root.
 
-```text
-yolov8n.pt
-```
+The model weights are intentionally not stored in GitHub. Ultralytics can download the model when needed, if internet access is available. The `.gitignore` excludes `.pt`, `.onnx`, and `.engine` model files.
 
-The model is not included in the GitHub repository because model weights are excluded through `.gitignore`.
+## 8. Run the Application
 
-The Ultralytics library can download the model when it is not available locally, provided an internet connection is available.
+Run commands from the repository root.
 
-## 9. Running the Application
-
-Run the commands from the project root directory.
-
-### A. Live Camera Vehicle Detection
-
-Open the first terminal and run:
+### A. Live camera detection
 
 ```bash
 python -m src.camera_vehicle_detection
 ```
 
-The application performs:
+The application displays vehicle labels, bounding boxes, tracking IDs, and counts. Press **Q** to close the camera window. The script writes the current analytics JSON while it runs and saves the final statistics when it exits.
 
-- Live camera capture.
-- YOLOv8 vehicle detection.
-- Vehicle classification.
-- Basic IoU-based tracking.
-- Vehicle counting and analytics.
-- Bounding box and tracking ID display.
+### B. Streamlit dashboard
 
-Press **Q** to close the camera window.
-
-### B. Streamlit Analytics Dashboard
-
-Open a second terminal in the same project directory and run:
+Open a second terminal in the same project folder, activate the same virtual environment, and run:
 
 ```bash
 streamlit run src/dashboard.py
 ```
 
-The dashboard displays:
+The dashboard reads `data/output/vehicle_analytics.json` and refreshes periodically. Run the camera script and dashboard together to view live count updates.
 
-- Total detected vehicles.
-- Individual vehicle counts.
-- Vehicle count bar chart.
-- Vehicle statistics table.
+### C. Camera test
 
-The dashboard reads the generated JSON analytics file and refreshes statistics automatically every two seconds.
+```bash
+python -m src.camera_test
+```
 
-**Important:** Run the camera detection application and dashboard simultaneously to see live updates.
+### D. YOLO model loading test
 
-### C. Video Processing Pipeline
+```bash
+python -m src.yolo_test
+```
 
-The project also includes a separate video processing pipeline:
+### E. Video-file pipeline
+
+Place a compatible video at:
+
+```text
+data/input/sample.mp4
+```
+
+Then run:
 
 ```bash
 python -m src.main
 ```
 
-It uses the configured video input path. A suitable input video must be available at that location.
+The video-file pipeline uses the configured model path and writes analytics to the output directory.
 
-### D. NVIDIA DeepStream Integration
+### F. NVIDIA DeepStream (initial implementation only)
 
-The project includes an initial DeepStream pipeline and configuration files.
+```bash
+python -m src.run_deepstream
+```
 
-Execution requires a compatible NVIDIA GPU, NVIDIA drivers, DeepStream SDK, GStreamer plugins, model files, and the appropriate YOLO parser.
+This path requires a compatible Linux/NVIDIA environment with NVIDIA drivers, CUDA, TensorRT, DeepStream SDK, GStreamer plugins, PyDS, compatible model files, and the appropriate YOLO parser/configuration. The current DeepStream implementation and model configuration are **not validated end-to-end**. They were not run on the development laptop, which uses Windows 11 and AMD Radeon graphics.
 
-**DeepStream execution has not been tested on the development laptop.**
+## 9. Analytics Output
 
-## 10. Analytics Output
+The application writes:
 
-The application saves vehicle statistics in JSON format.
+```text
+data/output/vehicle_analytics.json
+```
 
-Example:
+Example structure (illustrative values):
 
 ```json
 {
-    "total_vehicles": 24,
-    "vehicle_counts": {
-        "Car": 14,
-        "Bus": 0,
-        "Truck": 10,
-        "Motorcycle": 0
-    }
+  "total_vehicles": 4,
+  "vehicle_counts": {
+    "Car": 2,
+    "Bus": 0,
+    "Truck": 1,
+    "Motorcycle": 1
+  }
 }
 ```
 
-The above values are an example of a local test output, not a benchmark result.
-
-## 11. Hardware Compatibility
-
-Development Environment:
-
-| Component | Configuration |
-|---|---|
-| Operating System | Windows 11 |
-| Python | 3.11.9 |
-| Processor | Local system CPU |
-| Graphics | AMD Radeon Graphics |
-| Detection Device | CPU |
-| Detection Model | YOLOv8n |
-
-The Python-based vehicle detection and dashboard were tested using CPU inference.
-
-The NVIDIA DeepStream integration requires a compatible NVIDIA GPU environment and has not been verified on the AMD Radeon development laptop.
-
-## 12. Development and Testing Status
+## 10. Development and Testing Status
 
 | Component | Status |
 |---|---|
-| Project structure | Implemented |
-| YOLOv8 model loading | Tested successfully |
-| Camera access | Tested successfully |
-| Live vehicle detection | Tested successfully |
-| Vehicle classification | Implemented and tested |
-| Basic IoU tracking | Tested |
-| Vehicle analytics | Tested |
-| JSON analytics output | Tested |
-| Streamlit dashboard | Tested successfully |
-| Dashboard auto-refresh | Tested successfully |
-| Camera-to-dashboard integration | Tested successfully |
-| DeepStream pipeline | Initial implementation |
-| DeepStream execution | Not tested |
-| DeepStream model/parser integration | Pending |
+| Python environment and dependencies | Set up on development laptop |
+| YOLOv8n model loading | Tested locally |
+| Webcam access | Tested locally |
+| Live vehicle detection and classification | Tested locally |
+| Basic IoU tracking | Tested locally |
+| JSON analytics output | Tested locally |
+| Streamlit dashboard | Tested locally |
+| Camera-to-dashboard updates | Tested locally |
+| Video-file pipeline | Code included; requires a sample video for a separate run |
+| DeepStream pipeline | Initial code/configuration only; not executed or validated |
 
-**Tracking Limitation:** The current tracker uses Intersection over Union (IoU) matching. If a vehicle disappears from the frame or its tracking ID changes, it may be counted again. Therefore, the current count is based on unique tracking IDs and is not guaranteed to represent perfectly unique physical vehicles.
+### Tracking limitation
 
-## 13. Future Enhancements
+The included tracker is a basic IoU-based tracker. Tracking IDs can change when an object leaves the frame, is occluded, or cannot be matched between frames. As a result, the analytics count unique tracking IDs observed during a run, not guaranteed unique physical vehicles.
 
-- Improved multi-object tracking.
-- More accurate unique vehicle counting.
-- Vehicle counting by region and direction.
-- Traffic flow analysis.
-- Historical analytics and reporting.
-- Detection performance optimization.
-- NVIDIA DeepStream deployment on compatible hardware.
-- Video demonstration and performance evaluation.
+## 11. Hardware and Compatibility
 
-## 14. Author
+Development environment:
+- Operating system: Windows 11
+- Python: 3.11.9 (64-bit)
+- Graphics: AMD Radeon
+- Inference: CPU
 
-**Laxman Pawar**
+The Python camera detection and dashboard workflow was tested locally using CPU inference. NVIDIA DeepStream requires separate compatible NVIDIA hardware and software and remains unverified.
 
+## 12. Future Improvements
+
+- Evaluate a stronger multi-object tracker.
+- Add line-crossing and region-based vehicle counting.
+- Add RTSP/video-stream input support.
+- Add historical analytics and FPS/performance metrics.
+- Validate and optimize the DeepStream pipeline on NVIDIA hardware.
+
+## 13. Author
+
+**Laxman Pawar**  
 B.Tech – Artificial Intelligence and Data Science
 
-**Project:** Vehicle Detection and Real-Time Analytics System
-
+**Assignment:** Vision Engineering Internship  
 **Organization:** Elansol Technologies
-
-**Purpose:** Computer Vision Internship Assignment
