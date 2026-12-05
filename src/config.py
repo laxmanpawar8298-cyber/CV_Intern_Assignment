@@ -20,7 +20,7 @@ OUTPUT_DIR = PROJECT_ROOT / "data" / "output"
 
 # Model configuration
 MODEL_DIR = PROJECT_ROOT / "models"
-MODEL_PATH = MODEL_DIR / "yolov8n.pt"
+MODEL_PATH = PROJECT_ROOT / "yolov8n.pt"
 
 # DeepStream configuration
 DEEPSTREAM_CONFIG = (
