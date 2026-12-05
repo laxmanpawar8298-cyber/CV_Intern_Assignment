@@ -4,48 +4,51 @@
 
 ## 1. Project Overview
 
-This project focuses on developing a computer vision-based vehicle detection, classification, tracking, and analytics system using video input.
+This project implements a computer vision-based Vehicle Detection, Classification, Tracking, and Analytics System using Python, OpenCV, and YOLOv8.
 
-The system is designed to identify different vehicle types, track detected vehicles across video frames, calculate vehicle statistics, and display analytics through a dashboard.
+The system detects vehicles through a live camera feed, assigns tracking IDs, maintains vehicle statistics, generates JSON analytics, and displays the results through a Streamlit dashboard.
 
-The project includes a Python-based computer vision pipeline and an NVIDIA DeepStream integration designed for compatible NVIDIA GPU environments.
+The project also includes an initial NVIDIA DeepStream integration for compatible NVIDIA GPU environments.
 
 ## 2. Project Objectives
 
-- Detect vehicles from video input.
+- Detect vehicles from a live camera feed or video input.
 - Classify vehicles into different categories.
-- Track vehicles across consecutive frames.
-- Calculate unique vehicle counts.
-- Generate vehicle analytics in JSON format.
-- Display statistics using a Streamlit dashboard.
-- Provide an NVIDIA DeepStream pipeline configuration.
+- Track detected vehicles across consecutive frames.
+- Maintain vehicle counts using tracking IDs.
+- Generate analytics in JSON format.
+- Display vehicle statistics through a Streamlit dashboard.
+- Provide an initial NVIDIA DeepStream integration.
 
 ## 3. Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python | Application development |
-| OpenCV | Video processing |
-| YOLO / Ultralytics | Vehicle detection |
+| OpenCV | Camera access and image processing |
+| YOLOv8 / Ultralytics | Vehicle detection |
 | NumPy | Numerical operations |
-| Streamlit | Analytics dashboard |
+| Pandas | Analytics data handling |
+| Streamlit | Interactive analytics dashboard |
 | NVIDIA DeepStream | GPU-based video analytics integration |
 | GStreamer | Multimedia pipeline |
-| GitHub | Version control and project hosting |
+| Git and GitHub | Version control and project hosting |
 
 ## 4. System Architecture
 
+### Python Vehicle Analytics Pipeline
+
 ```text
-          Video Input
+       Live Camera / Video
                |
                v
-       Video Processing
+        Frame Processing
                |
                v
-       Vehicle Detection
+        YOLOv8 Detection
                |
                v
-     Vehicle Classification
+      Vehicle Classification
                |
                v
         Vehicle Tracking
@@ -66,7 +69,7 @@ The project includes a Python-based computer vision pipeline and an NVIDIA DeepS
 Video Source
      |
      v
-   GStreamer
+  GStreamer
      |
      v
   nvstreammux
@@ -89,14 +92,12 @@ Video Source
 
 ## 5. Vehicle Categories
 
-The system is designed to detect and classify:
+The YOLO-based detection system is configured for the following COCO vehicle classes:
 
 - Car
+- Motorcycle
 - Bus
 - Truck
-- Motorcycle
-
-The Python detector uses COCO class IDs from a compatible YOLO model.
 
 ## 6. Project Structure
 
@@ -104,7 +105,6 @@ The Python detector uses COCO class IDs from a compatible YOLO model.
 CV_Intern_Assignment/
 |
 |-- config/
-|   |-- deepstream_config.txt
 |   |-- config_infer_primary.txt
 |   |-- tracker_config.yml
 |
@@ -115,6 +115,9 @@ CV_Intern_Assignment/
 |   |-- pipeline.py
 |   |-- video_processor.py
 |   |-- vehicle_detection.py
+|   |-- camera_vehicle_detection.py
+|   |-- camera_test.py
+|   |-- yolo_test.py
 |   |-- tracker.py
 |   |-- analytics.py
 |   |-- dashboard.py
@@ -122,11 +125,8 @@ CV_Intern_Assignment/
 |   |-- run_deepstream.py
 |   |-- utils.py
 |
-|-- models/
-|-- data/
-|-- tests/
-|-- notebooks/
 |-- requirements.txt
+|-- sample.ipynb
 |-- .gitignore
 |-- README.md
 ```
@@ -158,102 +158,146 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## 8. Model Setup
+## 8. YOLO Model Setup
 
-The Python detection module expects a compatible YOLO model at:
+The live camera detection script uses the YOLOv8n model:
 
 ```text
-models/yolov8n.pt
+yolov8n.pt
 ```
 
-Place the model file in the `models` directory before running the Python detection pipeline.
+The model is not included in the GitHub repository because model weights are excluded through `.gitignore`.
 
-For NVIDIA DeepStream, the inference configuration also requires compatible ONNX and TensorRT model files, labels, and an appropriate YOLO parser.
-
-These model assets and parser must be prepared for the target DeepStream version.
+The Ultralytics library can download the model when it is not available locally, provided an internet connection is available.
 
 ## 9. Running the Application
 
-### Python Vehicle Analytics Pipeline
+Run the commands from the project root directory.
+
+### A. Live Camera Vehicle Detection
+
+Open the first terminal and run:
 
 ```bash
-python -m src.main
+python -m src.camera_vehicle_detection
 ```
 
-### Streamlit Dashboard
+The application performs:
 
-Open another terminal in the project directory and run:
+- Live camera capture.
+- YOLOv8 vehicle detection.
+- Vehicle classification.
+- Basic IoU-based tracking.
+- Vehicle counting and analytics.
+- Bounding box and tracking ID display.
+
+Press **Q** to close the camera window.
+
+### B. Streamlit Analytics Dashboard
+
+Open a second terminal in the same project directory and run:
 
 ```bash
 streamlit run src/dashboard.py
 ```
 
-The dashboard reads vehicle statistics from the generated JSON analytics file.
+The dashboard displays:
 
-### NVIDIA DeepStream Application
+- Total detected vehicles.
+- Individual vehicle counts.
+- Vehicle count bar chart.
+- Vehicle statistics table.
 
-On a compatible NVIDIA DeepStream environment:
+The dashboard reads the generated JSON analytics file and refreshes statistics automatically every two seconds.
+
+**Important:** Run the camera detection application and dashboard simultaneously to see live updates.
+
+### C. Video Processing Pipeline
+
+The project also includes a separate video processing pipeline:
 
 ```bash
-python -m src.run_deepstream
+python -m src.main
 ```
 
-DeepStream requires compatible NVIDIA hardware, drivers, SDK, GStreamer plugins, and model configuration.
+It uses the configured video input path. A suitable input video must be available at that location.
+
+### D. NVIDIA DeepStream Integration
+
+The project includes an initial DeepStream pipeline and configuration files.
+
+Execution requires a compatible NVIDIA GPU, NVIDIA drivers, DeepStream SDK, GStreamer plugins, model files, and the appropriate YOLO parser.
+
+**DeepStream execution has not been tested on the development laptop.**
 
 ## 10. Analytics Output
 
-The system is designed to generate vehicle statistics in JSON format.
+The application saves vehicle statistics in JSON format.
 
 Example:
 
 ```json
 {
-    "total_vehicles": 25,
+    "total_vehicles": 24,
     "vehicle_counts": {
-        "Car": 15,
-        "Bus": 3,
-        "Truck": 4,
-        "Motorcycle": 3
+        "Car": 14,
+        "Bus": 0,
+        "Truck": 10,
+        "Motorcycle": 0
     }
 }
 ```
 
-The values above are illustrative examples, not measured results.
+The above values are an example of a local test output, not a benchmark result.
 
 ## 11. Hardware Compatibility
 
-The development environment used for this project includes Windows 11 and AMD Radeon integrated graphics.
+Development Environment:
 
-The NVIDIA DeepStream implementation is provided as a target-environment integration. Actual DeepStream execution requires a compatible NVIDIA GPU environment.
+| Component | Configuration |
+|---|---|
+| Operating System | Windows 11 |
+| Python | 3.11.9 |
+| Processor | Local system CPU |
+| Graphics | AMD Radeon Graphics |
+| Detection Device | CPU |
+| Detection Model | YOLOv8n |
 
-DeepStream execution has not been verified on the AMD Radeon development laptop.
+The Python-based vehicle detection and dashboard were tested using CPU inference.
+
+The NVIDIA DeepStream integration requires a compatible NVIDIA GPU environment and has not been verified on the AMD Radeon development laptop.
 
 ## 12. Development and Testing Status
 
 | Component | Status |
 |---|---|
-| Project structure | Created |
-| Python modules | Implemented |
-| Vehicle detection module | Implemented; model setup pending |
-| Vehicle tracking | Basic IoU tracker implemented |
-| Analytics module | Implemented |
-| Streamlit dashboard | Implemented; runtime validation pending |
+| Project structure | Implemented |
+| YOLOv8 model loading | Tested successfully |
+| Camera access | Tested successfully |
+| Live vehicle detection | Tested successfully |
+| Vehicle classification | Implemented and tested |
+| Basic IoU tracking | Tested |
+| Vehicle analytics | Tested |
+| JSON analytics output | Tested |
+| Streamlit dashboard | Tested successfully |
+| Dashboard auto-refresh | Tested successfully |
+| Camera-to-dashboard integration | Tested successfully |
 | DeepStream pipeline | Initial implementation |
-| DeepStream model integration | Pending compatible model/parser setup |
-| End-to-end testing | Pending |
-| Video demonstration | Pending |
+| DeepStream execution | Not tested |
+| DeepStream model/parser integration | Pending |
 
-**Note:** Components are documented according to their current implementation status. Successful end-to-end execution and performance results will only be reported after testing.
+**Tracking Limitation:** The current tracker uses Intersection over Union (IoU) matching. If a vehicle disappears from the frame or its tracking ID changes, it may be counted again. Therefore, the current count is based on unique tracking IDs and is not guaranteed to represent perfectly unique physical vehicles.
 
 ## 13. Future Enhancements
 
-- Real-time camera stream support.
 - Improved multi-object tracking.
+- More accurate unique vehicle counting.
 - Vehicle counting by region and direction.
-- Advanced traffic analytics.
-- Optimized GPU inference.
-- Dashboard charts and historical reports.
-- Performance evaluation using FPS and detection accuracy.
+- Traffic flow analysis.
+- Historical analytics and reporting.
+- Detection performance optimization.
+- NVIDIA DeepStream deployment on compatible hardware.
+- Video demonstration and performance evaluation.
 
 ## 14. Author
 
